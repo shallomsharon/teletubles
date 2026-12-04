@@ -21,10 +21,19 @@
     --ion-color-primary: #faf2d1;
     --ion-color-secondary: #e3f2c1;
     --ion-color-light: #f7faf0;
+
+    --ion-background-color: var(--ion-color-light);
+    --ion-text-color: var(--ion-text-dark);
 }
 
 * {
     font-family: 'Poppins', sans-serif;
+}
+
+/* Base / Layout */
+ion-content {
+    --background: var(--ion-color-light);
+    --color: var(--ion-text-dark);
 }
 
 ion-toolbar {
@@ -38,13 +47,10 @@ ion-tabs ion-tab-bar {
     --color-selected: #ac8e49;
 }
 
-ion-content {
-    --background: var(--ion-color-light);
-    --color: var(--ion-text-dark);
-}
-
+/* Menu */
 ion-menu ion-content {
     --background: var(--ion-color-light) !important;
+    --color: var(--ion-text-dark) !important;
 }
 
 ion-menu ion-toolbar {
@@ -56,11 +62,25 @@ ion-menu ion-list {
     background: var(--ion-color-light) !important;
 }
 
+/* Lists, Cards & Items */
+ion-list {
+    background: transparent;
+}
+
 ion-item {
     --background: var(--ion-color-light);
+    --color: var(--ion-text-dark);
     --border-style: none;
 }
 
+ion-card {
+    --background: var(--ion-color-light);
+    --color: var(--ion-text-dark);
+    background: var(--ion-color-light);
+    color: var(--ion-text-dark);
+}
+
+/* Buttons & Inputs */
 ion-button {
     --background: var(--ion-text-light);
     --color: var(--ion-color-light);
@@ -78,7 +98,7 @@ ion-fab-button {
 
 ion-searchbar {
     --background: var(--ion-color-light) !important;
-    --color: var(--ion-color-dark) !important;
+    --color: var(--ion-text-dark) !important;
     --placeholder-color: var(--ion-text-light) !important;
     --icon-color: var(--ion-text-dark) !important;
     --clear-button-color: var(--ion-text-dark) !important;
@@ -128,45 +148,6 @@ body.dark {
         --color: #ffffff !important;
     }
 
-    ion-accordion,
-    ion-accordion ion-item,
-    ion-accordion div {
-        background: #000000 !important;
-        --color: #ffffff !important;
-    }
-
-    ion-accordion div {
-        background: #262424 !important;
-        --color: #ffffff !important;
-    }
-
-    ion-card,
-    ion-item {
-        --background: #121212 !important;
-        background: #121212 !important;
-        --color: #ffffff !important;
-        border: 1px solid #222222;
-    }
-
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    p,
-    span,
-    ion-label,
-    div {
-        color: #ffffff !important;
-    }
-
-    ion-card-title,
-    ion-card-subtitle,
-    ion-card-content {
-        color: var(--ion-color-primary) !important;
-    }
-
     ion-toolbar,
     ion-tab-bar {
         --background: #262424;
@@ -184,15 +165,30 @@ body.dark {
         color: var(--ion-color-light) !important;
     }
 
-    ion-item {
-        --background: #121212;
-        --color: var(--ion-color-light);
+    ion-card {
+        --background: #121212 !important;
+        background: #121212 !important;
+        --color: #ffffff !important;
+        border: 1px solid #222222;
+    }
 
-        margin: 8px 0px;
+    ion-card-title,
+    ion-card-subtitle,
+    ion-card-content {
+        color: var(--ion-color-primary) !important;
+    }
+
+    ion-item {
+        --background: #121212 !important;
+        --color: var(--ion-color-light) !important;
+        background: #121212 !important;
+        color: var(--ion-color-light) !important;
+        margin: 8px 0;
         border-radius: 10px;
+        border: 1px solid #222222;
 
         ion-label {
-            color: var(--ion-color-light);
+            color: var(--ion-color-light) !important;
         }
 
         ion-icon {
@@ -202,13 +198,42 @@ body.dark {
 
     ion-item.active {
         --background: var(--ion-color-secondary) !important;
-        --color: var(--ion-text-dark);
-
+        --color: var(--ion-text-dark) !important;
         font-weight: 600;
     }
 
-    div {
+    ion-accordion,
+    ion-accordion ion-item {
         background: #000000 !important;
+        --color: #ffffff !important;
+    }
+
+    ion-accordion [slot="content"],
+    ion-accordion .ion-padding {
+        background: #262424 !important;
+        color: #ffffff !important;
+    }
+
+    ion-searchbar {
+        --background: #121212 !important;
+        --color: #ffffff !important;
+        --placeholder-color: #cccccc !important;
+        --icon-color: #ffffff !important;
+        --clear-button-color: #ffffff !important;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    ion-label,
+    ion-text,
+    ion-note {
+        color: #ffffff;
     }
 
     ion-alert {
