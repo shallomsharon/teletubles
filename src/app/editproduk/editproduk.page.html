@@ -66,7 +66,7 @@
       <img [src]="editForm.get('image')?.value" class="product-img" alt="Preview Produk" />
     </div>
 
-    <ion-button type="submit" expand="block" style="margin-top: 8px;" [disabled]="editForm.invalid">
+    <ion-button type="submit" expand="block" style="margin-top: 8px;" [disabled]="editForm.invalid || saving">
       Simpan Perubahan
     </ion-button>
 

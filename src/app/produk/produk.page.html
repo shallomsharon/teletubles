@@ -7,14 +7,13 @@
   </ion-toolbar>
 
   <ion-toolbar>
-    <ion-row class="ion-padding-horizontal ion-align-items-center filter-container">
+    <ion-row
+      class="ion-padding-horizontal ion-align-items-center filter-container"
+    >
       <ion-col size="6">
         <ion-item lines="none" class="filter-item">
           <ion-label position="stacked">Stock</ion-label>
-          <ion-select
-            [(ngModel)]="selectedCategory"
-            placeholder="Semua Stock"
-          >
+          <ion-select [(ngModel)]="selectedCategory" placeholder="Semua Stock">
             <ion-select-option value="">Semua Stock</ion-select-option>
             <ion-select-option value="tersedia">Tersedia</ion-select-option>
             <ion-select-option value="habis">Habis</ion-select-option>
@@ -25,13 +24,14 @@
       <ion-col size="6">
         <ion-item lines="none" class="filter-item">
           <ion-label position="stacked">Urutkan Harga</ion-label>
-          <ion-select
-            [(ngModel)]="sortPrice"
-            placeholder="Default"
-          >
+          <ion-select [(ngModel)]="sortPrice" placeholder="Default">
             <ion-select-option value="">Default</ion-select-option>
-            <ion-select-option value="low-high">Termurah ke Termahal</ion-select-option>
-            <ion-select-option value="high-low">Termahal ke Termurah</ion-select-option>
+            <ion-select-option value="low-high"
+              >Termurah ke Termahal</ion-select-option
+            >
+            <ion-select-option value="high-low"
+              >Termahal ke Termurah</ion-select-option
+            >
           </ion-select>
         </ion-item>
       </ion-col>
@@ -51,7 +51,12 @@
   id="aboutContent"
   class="ion-padding"
   [fullscreen]="true"
+  
 >
+<ion-text color="danger" class="ion-padding" *ngIf="errorMsg">
+  <p>{{ errorMsg }}</p>
+</ion-text>
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
   <ion-grid>
     <ion-row>
       <ion-col
@@ -67,7 +72,7 @@
             class="product-img"
           />
           <ion-card-content>
-            <h2 class="product-title" [routerLink]="['/produkdetail', getProductIndex(item)]">
+            <h2 class="product-title" [routerLink]="['/produkdetail', item.id]">
               {{ item.name | uppercase }}
             </h2>
           </ion-card-content>

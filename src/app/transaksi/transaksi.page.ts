@@ -1,7 +1,8 @@
-import { Component, ChangeDetectorRef, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { Transaksi, TransaksiService } from '../transaksi';
-import { Barang } from '../barang';
+import { Barang, Produk } from '../barang';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -10,7 +11,7 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['./transaksi.page.scss'],
   standalone: false,
 })
-export class TransaksiPage implements OnInit {
+export class TransaksiPage {
   @ViewChild('aboutContent', { read: ElementRef })
   private pageContent!: ElementRef<HTMLElement>;
 
@@ -20,25 +21,47 @@ export class TransaksiPage implements OnInit {
   defaultImage: string =
     'https://static.thenounproject.com/png/default-image-icon-4595376-512.png';
   searchTerm: string = '';
-  transaksiList: Transaksi[] = [];
+
+  transaksiList: Transaksi[] = [];   
+  products: Produk[] = [];         
+  loading = false;
+  errorMsg = '';
 
   constructor(
-    public transaksiService: TransaksiService,
-    public barangService: Barang,
+    private transaksiService: TransaksiService,
+    private barangService: Barang,
     private animationCtrl: AnimationController,
     private router: Router,
-    private cdr: ChangeDetectorRef
-
   ) {}
 
-  ngOnInit() {}
-
+  
   ionViewWillEnter() {
-    this.cdr.detectChanges();
+    this.loadData();
   }
 
   ionViewDidEnter() {
     this.animatePageSlide();
+  }
+
+  loadData() {
+    this.loading = true;
+    this.errorMsg = '';
+
+    forkJoin({
+      transaksi: this.transaksiService.getRiwayat(),
+      produk: this.barangService.getProduk(),
+    }).subscribe({
+      next: ({ transaksi, produk }) => {
+        this.transaksiList = transaksi;
+        this.products = produk;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Gagal memuat transaksi', err);
+        this.errorMsg = 'Gagal memuat transaksi. Pastikan server API (json-server) sedang berjalan.';
+        this.loading = false;
+      },
+    });
   }
 
   animatePageSlide() {
@@ -77,14 +100,8 @@ export class TransaksiPage implements OnInit {
     await this.router.navigate(['/beli']);
   }
 
-  loadTransactions() {
-    this.transaksiList = this.transaksiService.getRiwayat();
-    console.log('Riwayat transaksi:', this.transaksiList);
-  }
-
   get filteredTransaksi(): Transaksi[] {
-    const semua = [...this.transaksiService.getRiwayat()];
-
+    const semua = [...this.transaksiList];
 
     if (!this.searchTerm.trim()) {
       return semua;
@@ -102,15 +119,9 @@ export class TransaksiPage implements OnInit {
   }
 
   getImage(productName: string): string {
-    const foundProduct = this.barangService.products.find(
-      (p) => p.name === productName,
-    );
+    const foundProduct = this.products.find((p) => p.name === productName);
 
-    if (
-      foundProduct &&
-      foundProduct.image &&
-      foundProduct.image.trim() !== ''
-    ) {
+    if (foundProduct && foundProduct.image && foundProduct.image.trim() !== '') {
       return foundProduct.image;
     }
     return this.defaultImage;

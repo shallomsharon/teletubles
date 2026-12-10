@@ -6,15 +6,30 @@
     <ion-title>Transaksi</ion-title>
   </ion-toolbar>
   <ion-toolbar>
-    <ion-searchbar [(ngModel)]="searchTerm" placeholder="Cari tanggal atau kode..."></ion-searchbar>
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      placeholder="Cari tanggal atau kode..."
+    ></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
-<ion-content #aboutContent id="aboutContent" class="ion-padding" [fullscreen]="true">
-  
+<ion-content
+  #aboutContent
+  id="aboutContent"
+  class="ion-padding"
+  [fullscreen]="true"
+>
+  <ion-text color="danger" class="ion-padding" *ngIf="errorMsg">
+    <p>{{ errorMsg }}</p>
+  </ion-text>
+  <div class="ion-text-center" *ngIf="loading">
+    <ion-spinner name="dots"></ion-spinner>
+  </div>
   <ion-accordion-group expand="inset">
-    <ion-accordion *ngFor="let t of filteredTransaksi; let i = index" [value]="'transaksi-' + i">
-
+    <ion-accordion
+      *ngFor="let t of filteredTransaksi; let i = index"
+      [value]="'transaksi-' + i"
+    >
       <ion-item slot="header">
         <ion-label>
           <h2><strong>{{ t.transaksiCode }}</strong></h2>
@@ -32,17 +47,19 @@
           </ion-item>
 
           <ion-item *ngFor="let item of t.transaksiItems">
-            <img [src]="getImage(item.barang.name)" (error)="onImageError($event)" alt="{{ item.barang.name }}"
-              slot="start"/>
+            <img
+              [src]="getImage(item.barang.name)"
+              (error)="onImageError($event)"
+              alt="{{ item.barang.name }}"
+              slot="start"
+            />
 
             <ion-label>
               <h3><strong>{{ item.barang.name }}</strong></h3>
               <p>{{ item.jumlah }} x Rp {{ item.barang.price | number }}</p>
             </ion-label>
 
-            <ion-label slot="end">
-              Rp {{ item.subtotal | number }}
-            </ion-label>
+            <ion-label slot="end"> Rp {{ item.subtotal | number }} </ion-label>
           </ion-item>
 
           <ion-item lines="none">
@@ -51,20 +68,18 @@
               <h3><strong>Rp {{ t.totalAmount | number }}</strong></h3>
             </ion-label>
           </ion-item>
-
         </ion-list>
       </div>
-
     </ion-accordion>
   </ion-accordion-group>
 
-  <div *ngIf="filteredTransaksi.length === 0" class="ion-text-center ion-padding">
-    <p>Belum ada riwayat transaksi yang cocok.</p>
-  </div>
+  <div *ngIf="!loading && !errorMsg && filteredTransaksi.length === 0" class="ion-text-center ion-padding">
+  <p>Belum ada riwayat transaksi yang cocok.</p>
+</div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-  <ion-fab-button #cartButton (click)="goToBeli()" aria-label="Beli produk">
-    <ion-icon name="cart"></ion-icon>
-  </ion-fab-button>
-</ion-fab>
+    <ion-fab-button #cartButton (click)="goToBeli()" aria-label="Beli produk">
+      <ion-icon name="cart"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

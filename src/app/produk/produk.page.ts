@@ -1,7 +1,6 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { Barang } from '../barang';
-import { Transaksi, TransaksiService } from '../transaksi';
+import { Barang, Produk } from '../barang';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -10,7 +9,7 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit {
+export class ProdukPage {
 
   @ViewChild('aboutContent', { read: ElementRef })
   private pageContent!: ElementRef<HTMLElement>;
@@ -20,17 +19,39 @@ export class ProdukPage implements OnInit {
   sortPrice: string = '';
   defaultImage: string = 'https://static.thenounproject.com/png/default-image-icon-4595376-512.png';
 
+  products: Produk[] = [];  
+  loading = false;
+  errorMsg = '';
+
   constructor(
-    public barangService: Barang,
-    public transaksiService: TransaksiService,
+    private barangService: Barang,
     private router: Router,
     private animationCtrl: AnimationController
   ) { }
 
-  ngOnInit() { }
+  
+  ionViewWillEnter() {
+    this.loadProducts();
+  }
 
   ionViewDidEnter() {
     this.animatePageSlide();
+  }
+
+  loadProducts() {
+    this.loading = true;
+    this.errorMsg = '';
+    this.barangService.getProduk().subscribe({
+      next: (list) => {
+        this.products = list;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Gagal memuat produk', err);
+        this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
+        this.loading = false;
+      },
+    });
   }
 
   animatePageSlide() {
@@ -44,26 +65,22 @@ export class ProdukPage implements OnInit {
       .play();
   }
 
-
-
-
-  goToDetail(product: any) {
+  goToDetail(product: Produk) {
     this.router.navigate(['/produkdetail', product.id]);
   }
 
   onImageError(event: any): void {
     event.target.src = this.defaultImage;
   }
-  get filteredProducts() {
-    let result = [...this.barangService.products];
 
+  get filteredProducts() {
+    let result = [...this.products];
 
     if (this.searchTerm && this.searchTerm.trim() !== '') {
       result = result.filter(p =>
         p.name.toLowerCase().includes(this.searchTerm.toLowerCase())
       );
     }
-
 
     if (this.selectedCategory && this.selectedCategory !== '') {
       if (this.selectedCategory === 'tersedia') {
@@ -73,7 +90,6 @@ export class ProdukPage implements OnInit {
       }
     }
 
-
     if (this.sortPrice === 'low-high') {
       result.sort((a, b) => a.price - b.price);
     } else if (this.sortPrice === 'high-low') {
@@ -81,9 +97,5 @@ export class ProdukPage implements OnInit {
     }
 
     return result;
-  }
-
-  getProductIndex(item: any): number {
-    return this.barangService.products.indexOf(item);
   }
 }

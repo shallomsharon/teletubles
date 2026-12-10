@@ -67,7 +67,7 @@
       <img [src]="addForm.get('image')?.value" class="product-img" alt="Preview Produk" />
     </div>
 
-    <ion-button type="submit" expand="block" style="margin-top: 8px;" [disabled]="addForm.invalid">
+    <ion-button type="submit" expand="block" style="margin-top: 8px;" [disabled]="addForm.invalid || saving">
       Tambah Produk
     </ion-button>
   </form>

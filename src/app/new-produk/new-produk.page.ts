@@ -12,6 +12,7 @@ import { Barang } from '../barang';
 
 export class NewProdukPage implements OnInit {
   addForm!: FormGroup;
+  saving = false;
 
   arr_price: number[] = [];
   public alertButtons = ['OK'];
@@ -47,15 +48,27 @@ export class NewProdukPage implements OnInit {
     }
 
     const formValue = this.addForm.value;
-    this.barang.addProduk(
-      formValue.name,
-      Number(formValue.price),
-      Number(formValue.stock),
-      Number(formValue.hargaBeli),
-      formValue.image,
-      formValue.description
-    );
+    this.saving = true;
 
-    this.router.navigate(['/produk']);
+    
+    this.barang.addProduk({
+      name: formValue.name,
+      price: Number(formValue.price),
+      stock: Number(formValue.stock),
+      hargaBeli: Number(formValue.hargaBeli),
+      image: formValue.image,
+      description: formValue.description,
+    }).subscribe({
+      
+      next: () => {
+        this.saving = false;
+        this.router.navigate(['/produk']);
+      },
+      error: (err) => {
+        console.error('Gagal menambah produk', err);
+        this.saving = false;
+        alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
+      },
+    });
   }
 }

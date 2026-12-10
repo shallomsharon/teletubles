@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { Barang } from '../barang';
 import { TransaksiService } from '../transaksi';
 import { AnimationController } from '@ionic/angular';
@@ -9,25 +10,25 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage implements OnInit {
+export class HomePage {
   isDarkMode: boolean = false;
 
+  totalProduk = 0;
+  transaksiHariIni = 0;
+  produkTerlaris = 'Belum ada';
+
+  loading = false;
+  errorMsg = '';
+
   constructor(
-    public barangService: Barang,
-    public transaksiService: TransaksiService,
+    private barangService: Barang,
+    private transaksiService: TransaksiService,
     private animationCtrl: AnimationController,
-    private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
-    this.refreshData();
-  }
-
+  
   ionViewWillEnter() {
-    this.refreshData();
-    console.log('Daftar Transaksi Saat Ini:', this.transaksiService.listTransaksi);
-    console.log('Total Transaksi Hari Ini:', this.countTransactions());
-    this.cdr.detectChanges();
+    this.loadData();
   }
 
   ionViewDidEnter() {
@@ -48,29 +49,29 @@ export class HomePage implements OnInit {
       .play();
   }
 
-  countTotalProducts(): number {
-    return this.barangService.products.length;
-  }
+  loadData() {
+    this.loading = true;
+    this.errorMsg = '';
 
-  countTransactions(): number {
-    return this.transaksiService.getTransaksiHariIni();
-  }
+    
+    forkJoin({
+      produk: this.barangService.getProduk(),
+      transaksi: this.transaksiService.getRiwayat(),
+    }).subscribe({
+      next: ({ produk, transaksi }) => {
+        const denganTerjual = this.barangService.hitungTerjual(produk, transaksi);
+        const terlaris = this.barangService.getProdukTerlaris(denganTerjual, 1);
 
-  refreshData() {
-    if (this.transaksiService?.listTransaksi) {
-      this.barangService.updateTerjual(this.transaksiService.listTransaksi);
-    }
-  }
-
-  getMostSoldProduct(): string {
-    this.refreshData();
-
-    const terlaris = this.barangService.getProdukTerlaris(1);
-
-    if (terlaris && terlaris.length > 0 && (terlaris[0].terjualHariIni || 0) > 0) {
-      return terlaris[0].name;
-    }
-
-    return 'Belum ada';
+        this.totalProduk = produk.length;
+        this.transaksiHariIni = this.transaksiService.hitungTransaksiHariIni(transaksi);
+        this.produkTerlaris = terlaris.length > 0 ? terlaris[0].name : 'Belum ada';
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Gagal memuat dashboard', err);
+        this.errorMsg = 'Gagal memuat data. Pastikan server API (json-server) sedang berjalan.';
+        this.loading = false;
+      },
+    });
   }
 }

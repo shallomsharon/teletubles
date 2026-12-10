@@ -1,33 +1,54 @@
 import { Injectable } from '@angular/core';
-import { Barang } from '../app/barang';
-import { TransaksiService, Transaksi, TransaksiItem } from '../app/transaksi';
+import { Observable, forkJoin, map, of, tap } from 'rxjs';
+import { Barang, Produk } from './barang';
+import { TransaksiService, Transaksi, TransaksiItem } from './transaksi';
+
+export interface CartItem {
+  selectedProduct: Produk | null;
+  quantity: number;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class KeranjangService {
-  availableProducts: any[] = [];
-  cartItems: any[] = [];
+  availableProducts: Produk[] = [];
+  cartItems: CartItem[] = [];
 
   constructor(
     private barangService: Barang,
     private transaksiService: TransaksiService,
   ) {}
 
+  /** Ambil produk terbaru dari server, lalu sisakan yang stoknya > 0. */
   refreshAvailableProducts() {
-    this.availableProducts = this.barangService.products.filter(
-      (p) => p.stock > 0,
-    );
-  }
+    this.barangService.getProduk().subscribe({
+      next: (list) => {
+        this.availableProducts = list.filter((p) => p.stock > 0);
 
-  tambahProduk() {
-    this.cartItems.push({
-      selectedProduct: null,
-      quantity: 0,
+        // Produk di keranjang adalah objek LAMA dari request sebelumnya.
+        // Sambungkan lagi ke objek baru (berdasarkan id) supaya <ion-select>
+        // tetap mengenali pilihannya dan stoknya ikut terbarui.
+        for (const item of this.cartItems) {
+          if (item.selectedProduct) {
+            const terbaru = this.availableProducts.find((p) => p.id === item.selectedProduct!.id);
+            item.selectedProduct = terbaru ?? null;
+            if (!terbaru) item.quantity = 0;
+          }
+        }
+      },
+      error: (err) => {
+        console.error('Gagal memuat produk', err);
+        alert('Gagal memuat daftar produk. Pastikan server API menyala.');
+      },
     });
   }
 
-  increaseQty(item: any) {
+  tambahProduk() {
+    this.cartItems.push({ selectedProduct: null, quantity: 0 });
+  }
+
+  increaseQty(item: CartItem) {
     if (item.selectedProduct) {
       if (item.quantity < item.selectedProduct.stock) {
         item.quantity++;
@@ -35,75 +56,87 @@ export class KeranjangService {
     }
   }
 
-  decreaseQty(item: any) {
+  decreaseQty(item: CartItem) {
     if (item.quantity > 0) {
       item.quantity--;
     }
   }
 
-  onProductChange(item: any) {
+  onProductChange(item: CartItem) {
     item.quantity = 1;
   }
 
-  konfirmasiTransaksi(): boolean {
+ 
+  konfirmasiTransaksi(): Observable<boolean> {
     const validItems = this.cartItems.filter(
       (item) => item.selectedProduct != null && item.quantity > 0,
     );
 
     if (validItems.length === 0) {
       alert('Silakan pilih produk dan tentukan jumlahnya terlebih dahulu.');
-      return false;
+      return of(false);
     }
 
     let totalAmount = 0;
     const transaksiItems: TransaksiItem[] = [];
+   
+    const qtyPerProduk = new Map<number, { produk: Produk; qty: number }>();
 
     for (const item of validItems) {
-      const product = item.selectedProduct;
+      const product = item.selectedProduct!;
       const subtotal = product.price * item.quantity;
       totalAmount += subtotal;
 
-      // 1. Kurangi stok dan tambahkan angka terjual langsung di objek referensi memori
-      product.stock -= item.quantity;
-      if (product.terjual !== undefined) {
-        product.terjual += item.quantity;
-      } else {
-        product.terjual = item.quantity;
-      }
-
-      // 2. Buat objek item transaksi
       transaksiItems.push({
-        barang: {
-          name: product.name,
-          price: product.price,
-        },
+        barang: { name: product.name, price: product.price },
         jumlah: item.quantity,
         subtotal: subtotal,
       });
+
+      const sebelumnya = qtyPerProduk.get(product.id!);
+      qtyPerProduk.set(product.id!, {
+        produk: product,
+        qty: (sebelumnya?.qty ?? 0) + item.quantity,
+      });
     }
 
-    // Pembuatan ID & Kode Transaksi
+    for (const { produk, qty } of qtyPerProduk.values()) {
+      if (qty > produk.stock) {
+        alert(`Stok ${produk.name} tidak cukup (sisa ${produk.stock}, diminta ${qty}).`);
+        return of(false);
+      }
+    }
+
     const now = new Date();
     const dateString =
       now.getFullYear().toString() +
       (now.getMonth() + 1).toString().padStart(2, '0') +
       now.getDate().toString().padStart(2, '0');
-    const randomNum = Math.floor(100 + Math.random() * 900); // 3 digit acak
+    const randomNum = Math.floor(100 + Math.random() * 900);
 
+    
     const newTransaksi: Transaksi = {
-      transaksiID: 'TRX' + now.getTime(),
       transaksiCode: `TRX-${dateString}-${randomNum}`,
-      transaksiDate: now,
+      transaksiDate: now.toISOString(),
       transaksiItems: transaksiItems,
       totalAmount: totalAmount,
     };
 
-    // Simpan riwayat transaksi ke transaksiService di memori
-    this.transaksiService.tambahTransaksi(newTransaksi);
+    
+    const requests: Observable<unknown>[] = [
+      this.transaksiService.tambahTransaksi(newTransaksi),
+      ...[...qtyPerProduk.values()].map(({ produk, qty }) =>
+        this.barangService.updateProduk(produk.id!, { stock: produk.stock - qty }),
+      ),
+    ];
 
-    // Reset keranjang belanja
-    this.cartItems = [];
-    this.tambahProduk();
-    return true;
+    return forkJoin(requests).pipe(
+      tap(() => {
+       
+        this.cartItems = [];
+        this.tambahProduk();
+      }),
+      map(() => true),
+    );
   }
 }

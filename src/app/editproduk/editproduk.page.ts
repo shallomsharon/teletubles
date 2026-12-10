@@ -11,8 +11,9 @@ import { Barang } from '../barang';
 })
 
 export class EditprodukPage implements OnInit {
-  index: number = 0;
+  id: number = 0;
   editForm!: FormGroup;
+  saving = false;
 
   constructor(private route: ActivatedRoute, private barangService: Barang,
     private router: Router, private fb: FormBuilder) { }
@@ -26,27 +27,30 @@ export class EditprodukPage implements OnInit {
       stock: [0, [Validators.required, Validators.min(0)]],
       image: ['']
     });
+  }
 
-    this.route.params.subscribe(params => {
-      this.index = params['index'];
-      this.loadProductData();
-    });
+  ionViewWillEnter() {
+    this.id = Number(this.route.snapshot.paramMap.get('id'));
+    this.loadProductData();
   }
 
   private loadProductData() {
-    const currentProduct = this.barangService.products[this.index];
-    if (currentProduct) {
-      this.editForm.patchValue({
-        name: currentProduct.name,
-        description: currentProduct.description || '',
-        hargaBeli: currentProduct.hargaBeli,
-        price: currentProduct.price,
-        stock: currentProduct.stock,
-        image: currentProduct.image
-      });
-    } else {
-      this.router.navigate(['/produk']);
-    }
+    this.barangService.getProdukById(this.id).subscribe({
+      next: (currentProduct) => {
+        this.editForm.patchValue({
+          name: currentProduct.name,
+          description: currentProduct.description || '',
+          hargaBeli: currentProduct.hargaBeli,
+          price: currentProduct.price,
+          stock: currentProduct.stock,
+          image: currentProduct.image
+        });
+      },
+      error: (err) => {
+        console.error('Gagal memuat produk', err);
+        this.router.navigate(['/produk']);
+      },
+    });
   }
 
   saveProduct() {
@@ -55,19 +59,27 @@ export class EditprodukPage implements OnInit {
       return;
     }
 
-    const currentProduct = this.barangService.products[this.index];
     const formValue = this.editForm.value;
+    this.saving = true;
 
-    this.barangService.products[this.index] = {
+    
+    this.barangService.updateProduk(this.id, {
       name: formValue.name,
       description: formValue.description,
       hargaBeli: Number(formValue.hargaBeli),
       price: Number(formValue.price),
       stock: Number(formValue.stock),
       image: formValue.image,
-      terjual: currentProduct?.terjual || 0
-    };
-
-    this.router.navigate(['/produkdetail', this.index]);
+    }).subscribe({
+      next: () => {
+        this.saving = false;
+        this.router.navigate(['/produkdetail', this.id]);
+      },
+      error: (err) => {
+        console.error('Gagal menyimpan produk', err);
+        this.saving = false;
+        alert('Gagal menyimpan perubahan. Pastikan server API sedang berjalan.');
+      },
+    });
   }
 }
