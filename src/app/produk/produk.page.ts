@@ -1,7 +1,8 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Barang, Produk } from '../barang';
 import { AnimationController } from '@ionic/angular';
+import { Dexieservice } from '../dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -19,17 +20,23 @@ export class ProdukPage {
   sortPrice: string = '';
   defaultImage: string = 'https://static.thenounproject.com/png/default-image-icon-4595376-512.png';
 
-  products: Produk[] = [];  
+  products: Produk[] = [];
   loading = false;
   errorMsg = '';
+  offline = false;
 
   constructor(
     private barangService: Barang,
     private router: Router,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private dex: Dexieservice,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  
+  ngOnInit() {
+    window.addEventListener('online', () => this.loadProducts());
+  }
+
   ionViewWillEnter() {
     this.loadProducts();
   }
@@ -44,12 +51,27 @@ export class ProdukPage {
     this.barangService.getProduk().subscribe({
       next: (list) => {
         this.products = list;
+        this.offline = false;
         this.loading = false;
+        this.dex.simpanProduk(list);
+        this.cdr.detectChanges();
+
+        console.log('API list', list);
       },
-      error: (err) => {
-        console.error('Gagal memuat produk', err);
-        this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
+      error: async (err) => {
+        const cached = await this.dex.getAllProduk();
+        if (cached.length > 0) {
+          this.products = cached;
+          this.offline = true;
+        } else {
+          this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
+        }
         this.loading = false;
+        this.cdr.detectChanges();
+
+        console.log('API error', err);
+        console.log('cache', cached);
+
       },
     });
   }
