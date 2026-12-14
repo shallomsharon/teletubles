@@ -12,7 +12,7 @@ export interface Produk {
   hargaBeli: number;
   image: string;
   description: string;
-  
+
   terjual?: number;
   terjualHariIni?: number;
 }
@@ -21,31 +21,58 @@ export interface Produk {
   providedIn: 'root',
 })
 export class Barang {
-  private readonly url = `${environment.apiUrl}/products`;
+  private readonly apiurl = environment.apiUrl;
 
   constructor(private http: HttpClient) { }
 
-  
+
   getProduk(): Observable<Produk[]> {
-    return this.http.get<Produk[]>(this.url);
+    return this.http.get<Produk[]>(this.apiurl + '/product.php');
   }
 
-  
+
   getProdukById(id: number): Observable<Produk> {
-    return this.http.get<Produk>(`${this.url}/${id}`);
+    return this.http.get<Produk>(this.apiurl + `/product_detail.php?id=${id}`);
   }
 
-  
-  addProduk(produk: Omit<Produk, 'id'>): Observable<Produk> {
-    return this.http.post<Produk>(this.url, produk);
+
+  addProduk(p_name: string, p_price: number, p_stock: number, p_hargaBeli: number, p_url: string, p_description: string): Observable<Produk> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('name', p_name);
+    body.set('price', p_price.toString());
+    body.set('stock', p_stock.toString());
+    body.set('hargaBeli', p_hargaBeli.toString());
+    body.set('image', p_url);
+    body.set('description', p_description);
+    const urlEncodedData = body.toString();
+    return this.http.post<Produk>(this.apiurl + '/new_product.php', urlEncodedData, { headers });
   }
 
- 
-  updateProduk(id: number, perubahan: Partial<Produk>): Observable<Produk> {
-    return this.http.patch<Produk>(`${this.url}/${id}`, perubahan);
+  updateProduk(id: number, p_name: string, p_price: number, p_stock: number, p_hargaBeli: number, p_url: string, p_description: string): Observable<Produk> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+    body.set('name', p_name);
+    body.set('price', p_price.toString());
+    body.set('stock', p_stock.toString());
+    body.set('hargaBeli', p_hargaBeli.toString());
+    body.set('image', p_url);
+    body.set('description', p_description);
+    const urlEncodedData = body.toString();
+    return this.http.post<Produk>(this.apiurl + `/update_product.php?id=${id}`, urlEncodedData, { headers });
   }
 
- 
+  deleteProduk(id: number) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('id', id.toString());
+    const urlEncodedData = body.toString();
+
+    return this.http.post(this.apiurl + `/delete_product.php?id=${id}`, urlEncodedData, { headers });
+  }
+
+
   hitungTerjual(products: Produk[], listTransaksi: Transaksi[]): Produk[] {
     const today = new Date().toDateString();
     const hasil: Produk[] = products.map(p => ({ ...p, terjual: 0, terjualHariIni: 0 }));
@@ -65,7 +92,6 @@ export class Barang {
     return hasil;
   }
 
-  
   getProdukTerlaris(products: Produk[], limit: number = 1): Produk[] {
     return [...products]
       .filter(p => (p.terjualHariIni ?? 0) > 0)
@@ -79,6 +105,6 @@ export class Barang {
     body.set('name', p_name.toString());
     body.set('base64', p_base64.toString());
     const urlEncodedData = body.toString();
-    return this.http.post("https://ubaya.fun/hybrid/160424025/upload_image.php", urlEncodedData, { headers});
+    return this.http.post("https://ubaya.fun/hybrid/160424025/upload_image.php", urlEncodedData, { headers });
   }
 }

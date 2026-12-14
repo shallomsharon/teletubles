@@ -52,39 +52,71 @@ export class NewProdukPage implements OnInit {
       return;
     }
 
+
     const formValue = this.addForm.value;
     this.saving = true;
 
-    if (this.imageType == 'Camera') {
-      this.new_url = "https://ubaya.fun/hybrid/160424025/images/" + formValue.name + ".png";
-      this.barang.uploadImage(formValue.name, this.base64).subscribe(
+    const name = formValue.name;
+    const price = Number(formValue.price);
+    const stock = Number(formValue.stock);
+    const hargaBeli = Number(formValue.hargaBeli);
+    const description = formValue.description || '';
+    if (this.imageType === 'Camera') {
+      if (!this.base64) {
+        this.saving = false;
+        alert('Silakan klik Capture Image terlebih dahulu.');
+        return;
+      }
+
+      const cameraUrl = `https://ubaya.fun/hybrid/160424025/images/${encodeURIComponent(name)}.png`;
+      this.new_url = cameraUrl;
+      this.addForm.patchValue({ image: cameraUrl });
+
+      this.barang.uploadImage(name, this.base64).subscribe(
         (response: any) => {
-          if (response.result === 'success') {
-            alert("Photo uploaded");
+          if (response?.result === 'success') {
+            alert('Photo uploaded');
+            this.kirimProduk(name, price, stock, hargaBeli, cameraUrl, description);
+          } else {
+            this.saving = false;
+            alert(response?.message || 'Upload foto gagal.');
           }
+        },
+        (err) => {
+          console.error('Gagal upload foto:', err);
+          this.saving = false;
+          alert('Gagal mengunggah foto ke server.');
         }
-      )
+      );
+    } else {
+      const manualUrl = (this.new_url || formValue.image || '').trim();
+      this.new_url = manualUrl;
+      this.addForm.patchValue({ image: manualUrl });
+      this.kirimProduk(name, price, stock, hargaBeli, manualUrl, description);
     }
-    
-    this.barang.addProduk({
-      name: formValue.name,
-      price: Number(formValue.price),
-      stock: Number(formValue.stock),
-      hargaBeli: Number(formValue.hargaBeli),
-      image: this.new_url,
-      description: formValue.description,
-    }).subscribe({
-      
-      next: () => {
-        this.saving = false;
-        this.router.navigate(['/produk']);
-      },
-      error: (err) => {
-        console.error('Gagal menambah produk', err);
-        this.saving = false;
-        alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
-      },
-    });
+  }
+
+  private kirimProduk(
+    name: string,
+    price: number,
+    stock: number,
+    hargaBeli: number,
+    imageUrl: string,
+    description: string
+  ) {
+    this.barang
+      .addProduk(name, price, stock, hargaBeli, imageUrl, description)
+      .subscribe(
+        () => {
+          this.saving = false;
+          this.router.navigate(['/produk']);
+        },
+        (err) => {
+          console.error('Gagal menambah produk', err);
+          this.saving = false;
+          alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
+        }
+      );
   }
 
   async captureImage() {

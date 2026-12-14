@@ -62,24 +62,25 @@ export class EditprodukPage implements OnInit {
     const formValue = this.editForm.value;
     this.saving = true;
 
-    
-    this.barangService.updateProduk(this.id, {
-      name: formValue.name,
-      description: formValue.description,
-      hargaBeli: Number(formValue.hargaBeli),
-      price: Number(formValue.price),
-      stock: Number(formValue.stock),
-      image: formValue.image,
-    }).subscribe({
-      next: () => {
-        this.saving = false;
-        this.router.navigate(['/produkdetail', this.id]);
-      },
-      error: (err) => {
-        console.error('Gagal menyimpan produk', err);
-        this.saving = false;
-        alert('Gagal menyimpan perubahan. Pastikan server API sedang berjalan.');
-      },
-    });
+    const name = (formValue.name || '').trim();
+    const price = Number(formValue.price);
+    const stock = Number(formValue.stock);
+    const hargaBeli = Number(formValue.hargaBeli);
+    const imageUrl = (formValue.image || '').trim();
+    const description = formValue.description || '';
+
+    this.barangService
+      .updateProduk(this.id, name, price, stock, hargaBeli, imageUrl, description)
+      .subscribe({
+        next: () => {
+          this.saving = false;
+          this.router.navigate(['/produkdetail', this.id]);
+        },
+        error: (err) => {
+          console.error('Gagal menyimpan produk', err);
+          this.saving = false;
+          alert('Gagal menyimpan perubahan. Pastikan server API sedang berjalan.');
+        },
+      });
   }
 }

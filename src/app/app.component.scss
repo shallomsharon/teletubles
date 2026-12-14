@@ -29,51 +29,56 @@ ion-menu {
     background: var(--ion-color-light);
     color: var(--ion-text-dark);
     border: 1px solid var(--ion-color-secondary);
-    border-radius: 12px;
-    padding: 8px;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 4px 12px rgba(49, 86, 34, 0.08);
 
     ion-item {
         --background: #ffffff;
         --color: var(--ion-text-dark);
-        --border-color: #c5d6b6;
-        --highlight-color-focused: var(--ion-text-light);
-        border-radius: 8px;
-        margin-bottom: 10px;
+        --border-color: var(--ion-color-secondary);
+        --highlight-color-focused: var(--ion-text-dark);
+        border-radius: 10px;
+        margin-bottom: 12px;
     }
 
     ion-input {
         --color: var(--ion-text-dark);
         --placeholder-color: var(--ion-text-light);
+        --placeholder-opacity: 0.85;
     }
 
     ion-button {
-        --background: var(--ion-text-light);
-        --color: var(--ion-color-light);
-        --background-hover: var(--ion-color-primary);
-        --color-hover: var(--ion-text-dark);
-        margin-top: 6px;
+        --background: var(--ion-text-dark);
+        --color: var(--ion-color-primary);
+        --background-hover: var(--ion-text-light);
+        --color-hover: var(--ion-color-light);
+        --border-radius: 10px;
+        margin-top: 8px;
         font-weight: 600;
     }
 }
 
-/* Jika body.dark aktif, pastikan card login tetap terbaca dengan baik */
+/* Jika body.dark aktif */
 body.dark .login-card {
     --background: #121212;
     --color: #ffffff;
     background: #121212;
     color: #ffffff;
-    border: 1px solid #2a2a2a;
+    border: 1px solid #262424;
+    box-shadow: none;
 
     ion-item {
         --background: #1e1e1e;
         --color: #ffffff;
-        --border-color: #3a3a3a;
+        --border-color: #2e2e2e;
         --highlight-color-focused: var(--ion-color-secondary);
     }
 
     ion-input {
         --color: #ffffff;
-        --placeholder-color: #bbbbbb;
+        --placeholder-color: #cccccc;
+        --placeholder-opacity: 0.8;
     }
 
     ion-button {

@@ -5,7 +5,7 @@
 export const environment = {
   production: false,
 
-  apiUrl: 'http://localhost:3000'
+  apiUrl: 'https://ubaya.fun/hybrid/160424025'
 };
 
 /*

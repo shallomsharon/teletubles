@@ -18,7 +18,7 @@ export class KeranjangService {
   constructor(
     private barangService: Barang,
     private transaksiService: TransaksiService,
-  ) {}
+  ) { }
 
   /** Ambil produk terbaru dari server, lalu sisakan yang stoknya > 0. */
   refreshAvailableProducts() {
@@ -70,7 +70,7 @@ export class KeranjangService {
     this.simpanKeranjang();
   }
 
- 
+
   konfirmasiTransaksi(): Observable<boolean> {
     const validItems = this.cartItems.filter(
       (item) => item.selectedProduct != null && item.quantity > 0,
@@ -83,7 +83,7 @@ export class KeranjangService {
 
     let totalAmount = 0;
     const transaksiItems: TransaksiItem[] = [];
-   
+
     const qtyPerProduk = new Map<number, { produk: Produk; qty: number }>();
 
     for (const item of validItems) {
@@ -118,7 +118,7 @@ export class KeranjangService {
       now.getDate().toString().padStart(2, '0');
     const randomNum = Math.floor(100 + Math.random() * 900);
 
-    
+
     const newTransaksi: Transaksi = {
       transaksiCode: `TRX-${dateString}-${randomNum}`,
       transaksiDate: now.toISOString(),
@@ -126,17 +126,26 @@ export class KeranjangService {
       totalAmount: totalAmount,
     };
 
-    
+
     const requests: Observable<unknown>[] = [
       this.transaksiService.tambahTransaksi(newTransaksi),
-      ...[...qtyPerProduk.values()].map(({ produk, qty }) =>
-        this.barangService.updateProduk(produk.id!, { stock: produk.stock - qty }),
-      ),
+      ...[...qtyPerProduk.values()].map(({ produk, qty }) => {
+        const sisaStok = Number(produk.stock) - qty;
+        return this.barangService.updateProduk(
+          Number(produk.id),
+          produk.name,
+          Number(produk.price),
+          sisaStok,
+          Number(produk.hargaBeli ?? 0),
+          produk.image ?? '',
+          produk.description ?? '',
+        );
+      }),
     ];
 
     return forkJoin(requests).pipe(
       tap(() => {
-       
+
         this.cartItems = [];
         this.tambahProduk();
       }),

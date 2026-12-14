@@ -18,11 +18,18 @@ export class ProfilePage implements OnInit {
   private profileCard!: ElementRef<HTMLElement>;
 
   constructor(private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
-  currentUser: any = null;
+
+  username: string = '';
+  fullname: string = '';
 
   ngOnInit() {
     this.loadCurrentUser();
   }
+
+  ionViewWillEnter() {
+    this.loadCurrentUser();
+  }
+
   ionViewDidEnter() {
     this.animateProfileCard();
     this.animatePageSlide();
@@ -30,28 +37,17 @@ export class ProfilePage implements OnInit {
   }
 
   loadCurrentUser() {
-    try {
-      console.log('currentUser di profile:', this.currentUser);
-      const saved = localStorage.getItem(STORAGE_USER_KEY);
-      this.currentUser = saved ? JSON.parse(saved) : null;
-      this.cdr.detectChanges();
-    } catch (e) {
-      console.error('Gagal memuat data profil:', e);
-      this.currentUser = null;
-    }
+    this.username = localStorage.getItem('app_username') || '';
+    this.fullname = localStorage.getItem('app_fullname') || '';
+    this.cdr.detectChanges();
   }
 
   get displayName(): string {
-    return (
-      this.currentUser?.username ||
-      'Admin'
-    );
+    return this.fullname || this.username || 'Admin';
   }
 
   get displaySubtitle(): string {
-    return this.currentUser?.username
-      ? `@${this.currentUser.username}`
-      : 'Admin Tersayang';
+    return this.username ? `@${this.username}` : 'Admin Tersayang';
   }
 
   animateProfileCard() {

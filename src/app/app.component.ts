@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
-import { Account, Simobile } from './simobile';
+import { Simobile } from './simobile';
 
 const STORAGE_USER_KEY = 'simobile_current_user';
 
@@ -12,70 +12,44 @@ const STORAGE_USER_KEY = 'simobile_current_user';
 })
 export class AppComponent {
   constructor(private simobile: Simobile, private cdr: ChangeDetectorRef) {
+    this.username = localStorage.getItem("app_username") ?? ''
+    this.fullname = localStorage.getItem("app_fullname") ?? ''
     const darkMode = localStorage.getItem('darkMode') ?? '';
     document.body.classList.toggle('dark', darkMode === 'true');
     defineCustomElements(window);
-    this.restoreSession();
   }
 
-  currentUser: Account | null = null;
-  username: string = '';
-  password: string = '';
-  loading: boolean = false;
-  errorMsg: string = '';
-
-  private restoreSession() {
-    try {
-      const savedUser = localStorage.getItem(STORAGE_USER_KEY);
-      if (savedUser) {
-        this.currentUser = JSON.parse(savedUser) as Account;
-      }
-    } catch (e) {
-      console.error('Gagal membaca sesi user:', e);
-      localStorage.removeItem(STORAGE_USER_KEY);
-    }
-  }
+  username = ""
+  password = ""
+  fullname = ""
 
   login() {
-    if (!this.username.trim() || !this.password.trim()) {
-      this.errorMsg = 'Username dan password wajib diisi.';
-      return;
-    }
-
-    this.loading = true;
-    this.errorMsg = '';
-
-    this.simobile.getAccounts().subscribe({
-      next: (accounts) => {
-        this.loading = false;
-        const found = accounts.find(
-          (acc) => acc.username === this.username.trim() && acc.password === this.password
-        );
-
-        if (found) {
-          this.currentUser = found;
-          localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(found));
-          this.username = '';
+    this.simobile.login(this.username, this.password).subscribe({
+      next: (response: any) => {
+        if (response.result === 'success') {
+          alert('success');
+          this.fullname = response.fullname;
+          localStorage.setItem('app_username', this.username);
+          localStorage.setItem('app_fullname', this.fullname);
           this.password = '';
+          this.cdr.markForCheck();
         } else {
-          this.errorMsg = 'Username atau password salah.';
+          alert(response.message);
         }
-        this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Gagal mengambil data accounts:', err);
-        this.loading = false;
-        this.errorMsg = 'Gagal menghubungi server API.';
-        this.cdr.detectChanges();
-      },
+        console.error('Login error:', err);
+        alert('Gagal menghubungi server.');
+      }
     });
   }
 
   logout() {
-    this.currentUser = null;
     this.username = '';
+    this.fullname = '';
     this.password = '';
-    this.errorMsg = '';
-    this.cdr.detectChanges();
+    localStorage.removeItem('app_username');
+    localStorage.removeItem('app_fullname');
+    this.cdr.markForCheck();
   }
 }

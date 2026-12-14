@@ -19,8 +19,8 @@
             onerror="this.src='https://ionicframework.com/docs/img/demos/avatar.svg'">
         </div>
         <div>
-          <h2>{{ displayName }}</h2>
-          <p>{{ displaySubtitle }}</p>
+          <h2>{{ fullname || 'Admin' }}</h2>
+          <p> @{{ username || 'Admin' }}</p>
         </div>
       </div>
 
@@ -29,7 +29,7 @@
     <div class="tiga">
       <div class="tiga3">
         <ion-icon name="key-outline" class="key"></ion-icon>
-        <span>{{ currentUser?.username || 'Admin' }}</span>
+        <span>{{ username || 'Admin' }}</span>
       </div>
       <div class="tiga3">
         <ion-icon name="key-outline" class="key"></ion-icon>
