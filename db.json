@@ -53,7 +53,7 @@
       "id": 4,
       "name": "Roma Kelapa",
       "price": 20000,
-      "stock": 40,
+      "stock": 39,
       "hargaBeli": 15000,
       "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRiYG_lWHyQK4d8IruHOzQB-QtFBjmZ4TouMoBHcbPEYQ&s=10",
       "description": "Biskuit renyah dari kelapa asli."
@@ -71,7 +71,7 @@
       "id": 6,
       "name": "Japota Original",
       "price": 10000,
-      "stock": 30,
+      "stock": 29,
       "hargaBeli": 5000,
       "image": "https://image.astronauts.cloud/product-images/2026/7/japotanewpackagingc_7427af77-a76a-488a-82c1-93777e8e70d2_900x900.jpg",
       "description": "Snack Rasa asin original."
@@ -129,6 +129,15 @@
       "image": "https://ubaya.fun/hybrid/160424025/images/Buttercream Chocolate.png",
       "description": "AADK Buttercream Chocolate",
       "id": 12
+    },
+    {
+      "name": "hp saya",
+      "price": 10000000,
+      "stock": 1,
+      "hargaBeli": 5000000,
+      "image": "https://ubaya.fun/hybrid/160424025/images/hp saya.png",
+      "description": "bagus loh",
+      "id": 13
     }
   ],
   "transactions": [
@@ -411,6 +420,30 @@
       ],
       "totalAmount": 55000,
       "id": 12
+    },
+    {
+      "transaksiCode": "TRX-20261214-238",
+      "transaksiDate": "2026-12-14T07:20:09.443Z",
+      "transaksiItems": [
+        {
+          "barang": {
+            "name": "Roma Kelapa",
+            "price": 20000
+          },
+          "jumlah": 1,
+          "subtotal": 20000
+        },
+        {
+          "barang": {
+            "name": "Japota Original",
+            "price": 10000
+          },
+          "jumlah": 1,
+          "subtotal": 10000
+        }
+      ],
+      "totalAmount": 30000,
+      "id": 13
     }
   ]
 }
