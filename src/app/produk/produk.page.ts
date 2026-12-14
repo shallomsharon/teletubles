@@ -45,34 +45,42 @@ export class ProdukPage {
     this.animatePageSlide();
   }
 
+  async loadFromCache() {
+    try {
+      const cached = await this.dex.getAllItems();
+      if (cached.length > 0) {
+        this.products = cached;
+        this.offline = true;
+      } else {
+        this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
+      }
+
+    } catch (error) {
+      console.error('Error fetching items:', error);
+    }
+    this.loading = false;
+    this.cdr.detectChanges();
+  }
+
   loadProducts() {
     this.loading = true;
     this.errorMsg = '';
     this.barangService.getProduk().subscribe({
-      next: (list) => {
-        this.products = list;
+      next: (data) => {
+        this.products = data;
         this.offline = false;
         this.loading = false;
-        this.dex.simpanProduk(list);
+        this.dex.saveAll(data).then(() => {
+          console.log('Cached updated');
+        })
+        .catch(error => {
+          console.error('Error saving cache:', error);
+        });
         this.cdr.detectChanges();
-
-        console.log('API list', list);
       },
-      error: async (err) => {
-        const cached = await this.dex.getAllProduk();
-        if (cached.length > 0) {
-          this.products = cached;
-          this.offline = true;
-        } else {
-          this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
-        }
-        this.loading = false;
-        this.cdr.detectChanges();
-
-        console.log('API error', err);
-        console.log('cache', cached);
-
-      },
+      error: () => {
+        this.loadFromCache();
+      }
     });
   }
 

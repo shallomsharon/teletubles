@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Transaksi } from './transaksi';
@@ -71,5 +71,14 @@ export class Barang {
       .filter(p => (p.terjualHariIni ?? 0) > 0)
       .sort((a, b) => (b.terjualHariIni ?? 0) - (a.terjualHariIni ?? 0))
       .slice(0, limit);
+  }
+
+  uploadImage(p_name: string, p_base64: string) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('name', p_name.toString());
+    body.set('base64', p_base64.toString());
+    const urlEncodedData = body.toString();
+    return this.http.post("https://ubaya.fun/hybrid/160424025/upload_image.php", urlEncodedData, { headers});
   }
 }

@@ -58,8 +58,20 @@
     </ion-text>
 
     <ion-item>
-      <ion-label position="stacked">URL Gambar Produk</ion-label>
-      <ion-input type="text" formControlName="image" placeholder="https://link-gambar.com/foto.jpg"></ion-input>
+      <ion-radio-group [(ngModel)]="imageType" [ngModelOptions]="{standalone: true}">
+        <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+        <ion-radio value="Camera" justify="start" labelPlacement="end"></ion-radio>
+      </ion-radio-group>
+    </ion-item>
+
+    <ion-item *ngIf="imageType == 'Camera'">
+      <ion-button (click)="captureImage()">Capture Image</ion-button>
+      <ion-img [src]="base64"/>
+    </ion-item>
+
+    <ion-item *ngIf="imageType == 'URL'">
+      <ion-input [(ngModel)]="new_url" [ngModelOptions]="{standalone: true}" label="URL" labelPlacement="floating" />
+      <ion-img [src]="new_url"/>
     </ion-item>
 
 

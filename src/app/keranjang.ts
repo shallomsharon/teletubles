@@ -46,12 +46,14 @@ export class KeranjangService {
 
   tambahProduk() {
     this.cartItems.push({ selectedProduct: null, quantity: 0 });
+    this.simpanKeranjang();
   }
 
   increaseQty(item: CartItem) {
     if (item.selectedProduct) {
       if (item.quantity < item.selectedProduct.stock) {
         item.quantity++;
+        this.simpanKeranjang();
       }
     }
   }
@@ -59,11 +61,13 @@ export class KeranjangService {
   decreaseQty(item: CartItem) {
     if (item.quantity > 0) {
       item.quantity--;
+      this.simpanKeranjang()
     }
   }
 
   onProductChange(item: CartItem) {
     item.quantity = 1;
+    this.simpanKeranjang();
   }
 
  
@@ -138,5 +142,14 @@ export class KeranjangService {
       }),
       map(() => true),
     );
+  }
+
+  private simpanKeranjang() {
+    localStorage.setItem('keranjang', JSON.stringify(this.cartItems));
+  }
+
+  private muatKeranjang() {
+    const storedValue = localStorage.getItem('keranjang');
+    this.cartItems = storedValue ? JSON.parse(storedValue) : [];
   }
 }

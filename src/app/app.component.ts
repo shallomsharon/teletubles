@@ -12,6 +12,8 @@ export class AppComponent {
   constructor(private simobile: Simobile, private cdr: ChangeDetectorRef) {
     this.username = localStorage.getItem("app_username") ?? ''
     this.fullname = localStorage.getItem("app_fullname") ?? ''
+    const darkMode = localStorage.getItem('darkMode') ?? '';
+    document.body.classList.toggle('dark', darkMode === 'true');
     defineCustomElements(window);
   }
 

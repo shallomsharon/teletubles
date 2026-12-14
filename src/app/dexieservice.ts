@@ -12,21 +12,37 @@ export class Dexieservice extends Dexie {
         this.produk = this.table('produk');
     }
 
-    async simpanProduk(list: Produk[]): Promise<void> {
-        const lama = await this.produk.toArray();
-        for (const p of lama) {
-            await this.produk.delete(p.id!);
-        }
-        for (const p of list) {
-            await this.produk.add(p);
+    async addItem(item: Produk): Promise<void> {
+        const existingItem = await this.produk.where('id').equals(item.id!).first();
+        if (existingItem) {
+            await this.produk.update(item.id!, {
+                name: item.name,
+                price: item.price,
+                stock: item.stock,
+                hargaBeli: item.hargaBeli,
+                image: item.image,
+                description: item.description,
+            });
+        } else {
+            await this.produk.add(item);
         }
     }
 
-    async getAllProduk(): Promise<Produk[]> {
+    async removeItem(itemId: number): Promise<void> {
+        await this.produk.delete(itemId);
+    }
+
+    async getAllItems(): Promise<any[]> {
         return this.produk.toArray();
     }
 
-    async getProdukById(id: number): Promise<Produk | undefined> {
-        return this.produk.get(id);
+    async saveAll(list: Produk[]): Promise<void> {
+        const lama = await this.getAllItems();
+        for (const p of lama) {
+            await this.removeItem(p.id);
+        }
+        for (const p of list) {
+            await this.addItem(p);
+        }
     }
 }

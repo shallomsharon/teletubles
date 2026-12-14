@@ -17,6 +17,7 @@ export class SettingsPage implements OnInit {
   constructor(private animationCtrl: AnimationController) { }
 
   ngOnInit() {
+    this.isDarkMode = localStorage.getItem('darkMode') === 'true';
   }
   ionViewDidEnter() {
     this.animatePageSlide();
