@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { Barang } from '../barang';
 import { TransaksiService } from '../transaksi';
@@ -24,9 +24,10 @@ export class HomePage {
     private barangService: Barang,
     private transaksiService: TransaksiService,
     private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  
+
   ionViewWillEnter() {
     this.loadData();
   }
@@ -53,7 +54,6 @@ export class HomePage {
     this.loading = true;
     this.errorMsg = '';
 
-    
     forkJoin({
       produk: this.barangService.getProduk(),
       transaksi: this.transaksiService.getRiwayat(),
@@ -66,11 +66,13 @@ export class HomePage {
         this.transaksiHariIni = this.transaksiService.hitungTransaksiHariIni(transaksi);
         this.produkTerlaris = terlaris.length > 0 ? terlaris[0].name : 'Belum ada';
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Gagal memuat dashboard', err);
         this.errorMsg = 'Gagal memuat data. Pastikan server API (json-server) sedang berjalan.';
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }

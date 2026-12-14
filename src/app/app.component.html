@@ -1,6 +1,6 @@
 <ion-app>
 
-  <ion-menu *ngIf="fullname" auto-hide="true" contentId="main-content">
+  <ion-menu *ngIf="currentUser" auto-hide="true" contentId="main-content">
     <ion-header>
       <ion-toolbar>
         <ion-title>SIMOBILE</ion-title>
@@ -30,6 +30,11 @@
           </ion-item>
         </ion-menu-toggle>
 
+        <ion-item routerLink="/cabang" lines="none">
+          <ion-icon name="location-outline" slot="start"></ion-icon>
+          <ion-label>Cabang</ion-label>
+        </ion-item>
+
         <ion-item routerLink="/profile" lines="none">
           <ion-icon name="person-outline" slot="start"></ion-icon>
           <ion-label>Akun</ion-label>
@@ -39,10 +44,10 @@
   </ion-menu>
 
 
-  <ion-router-outlet *ngIf="fullname" id="main-content"></ion-router-outlet>
+  <ion-router-outlet *ngIf="currentUser" id="main-content"></ion-router-outlet>
 
 
-  <ion-tabs *ngIf="fullname">
+  <ion-tabs *ngIf="currentUser">
     <ion-tab-bar slot="bottom">
       <ion-tab-button tab="settings" routerLink="/settings">
         <ion-icon name="settings-outline"></ion-icon>
@@ -61,7 +66,7 @@
     </ion-tab-bar>
   </ion-tabs>
 
-  <ion-content *ngIf="!fullname" class="ion-padding">
+  <ion-content *ngIf="!currentUser" class="ion-padding">
     <ion-card class="login-card">
       <ion-item>
         <ion-input [(ngModel)]="username" label="Username" labelPlacement="fixed" />
@@ -69,7 +74,10 @@
       <ion-item>
         <ion-input [(ngModel)]="password" type="password" label="Password" labelPlacement="fixed" />
       </ion-item>
-      <ion-button expand="block" (click)="login()">Login</ion-button>
+      <p *ngIf="errorMsg">{{ errorMsg }}</p>
+      <ion-button expand="block" (click)="login()" [disabled]="loading">
+        {{ loading ? 'Loading...' : 'Login' }}
+      </ion-button>
     </ion-card>
   </ion-content>
 </ion-app>

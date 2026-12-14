@@ -1,4 +1,26 @@
 {
+  "accounts": [
+    {
+      "id": 1,
+      "username": "anton",
+      "password": "anton"
+    },
+    {
+      "id": 2,
+      "username": "jojo",
+      "password": "jojo"
+    },
+    {
+      "id": 3,
+      "username": "fer",
+      "password": "fer"
+    },
+    {
+      "id": 4,
+      "username": "shall",
+      "password": "shall"
+    }
+  ],
   "products": [
     {
       "id": 1,
@@ -98,6 +120,15 @@
       "image": "https://ubaya.fun/hybrid/160424025/images/Boost Tumblr.png",
       "description": "Kuning njay",
       "id": 11
+    },
+    {
+      "name": "Buttercream Chocolate",
+      "price": 55000,
+      "stock": 0,
+      "hargaBeli": 50000,
+      "image": "https://ubaya.fun/hybrid/160424025/images/Buttercream Chocolate.png",
+      "description": "AADK Buttercream Chocolate",
+      "id": 12
     }
   ],
   "transactions": [
@@ -364,6 +395,22 @@
       ],
       "totalAmount": 24000,
       "id": 11
+    },
+    {
+      "transaksiCode": "TRX-20261214-403",
+      "transaksiDate": "2026-12-14T06:05:04.413Z",
+      "transaksiItems": [
+        {
+          "barang": {
+            "name": "Buttercream Chocolate",
+            "price": 55000
+          },
+          "jumlah": 1,
+          "subtotal": 55000
+        }
+      ],
+      "totalAmount": 55000,
+      "id": 12
     }
   ]
 }

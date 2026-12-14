@@ -19,15 +19,8 @@
             onerror="this.src='https://ionicframework.com/docs/img/demos/avatar.svg'">
         </div>
         <div>
-          <h2>Antonio Ganteng Poll</h2>
-          <p>Jurusan Informatika UBAYA</p>
-        </div>
-      </div>
-
-      <div class="dua">
-        <div class="dua2">
-          <ion-icon name="location-outline" class="loc"></ion-icon>
-          <span>Raya Kalirungkut Surabaya</span>
+          <h2>{{ displayName }}</h2>
+          <p>{{ displaySubtitle }}</p>
         </div>
       </div>
 
@@ -36,11 +29,11 @@
     <div class="tiga">
       <div class="tiga3">
         <ion-icon name="key-outline" class="key"></ion-icon>
-        <span>Super Ganteng</span>
+        <span>{{ currentUser?.username || 'Admin' }}</span>
       </div>
       <div class="tiga3">
         <ion-icon name="key-outline" class="key"></ion-icon>
-        <span>Super Pintar</span>
+        <span>Admin</span>
       </div>
     </div>
   </div>

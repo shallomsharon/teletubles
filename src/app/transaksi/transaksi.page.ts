@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Transaksi, TransaksiService } from '../transaksi';
@@ -32,6 +32,7 @@ export class TransaksiPage {
     private barangService: Barang,
     private animationCtrl: AnimationController,
     private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   
@@ -55,11 +56,13 @@ export class TransaksiPage {
         this.transaksiList = transaksi;
         this.products = produk;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Gagal memuat transaksi', err);
         this.errorMsg = 'Gagal memuat transaksi. Pastikan server API (json-server) sedang berjalan.';
         this.loading = false;
+        this.cdr.detectChanges();
       },
     });
   }

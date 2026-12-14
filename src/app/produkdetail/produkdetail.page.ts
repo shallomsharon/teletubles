@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Barang, Produk } from '../barang';
@@ -23,35 +23,54 @@ export class ProdukdetailPage {
     private transaksiService: TransaksiService,
     private route: ActivatedRoute,
     private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
-  
+
   ionViewWillEnter() {
     this.id = Number(this.route.snapshot.paramMap.get('id'));
+    this.product = undefined;
+    this.errorMsg = '';
+
+    if (!this.id) {
+      this.errorMsg = 'ID produk tidak valid.';
+      this.loading = false;
+      return;
+    }
+
     this.loadProduct();
   }
 
   loadProduct() {
     this.loading = true;
-    this.errorMsg = '';
 
-   
     forkJoin({
       produk: this.barangService.getProdukById(this.id),
       transaksi: this.transaksiService.getRiwayat(),
     }).subscribe({
       next: ({ produk, transaksi }) => {
-        this.product = this.barangService.hitungTerjual([produk], transaksi)[0];
+        if (!produk) {
+          this.errorMsg = 'Produk tidak ditemukan.';
+          this.loading = false;
+          this.cdr.detectChanges();
+          return;
+        }
+
+        const list = Array.isArray(produk) ? produk : [produk];
+        const hasil = this.barangService.hitungTerjual(list, transaksi);
+        this.product = hasil[0] ?? list[0];
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Gagal memuat detail produk', err);
         this.loading = false;
-        if (err.status === 404) {
-          this.router.navigate(['/produk']);   
+        if (err?.status === 404) {
+          this.router.navigate(['/produk']);
         } else {
           this.errorMsg = 'Gagal memuat detail produk. Pastikan server API sedang berjalan.';
         }
+        this.cdr.detectChanges();
       },
     });
   }

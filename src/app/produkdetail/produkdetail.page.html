@@ -15,13 +15,8 @@
     <ion-spinner name="dots"></ion-spinner>
   </div>
   <div *ngIf="product" class="detail-container">
-    <img
-      [src]="product?.image || defaultImage"
-      (error)="onImageError($event)"
-      [alt]="product?.name || 'Gambar Produk'"
-      class="detail-img"
-      style="width: 200px; height: 200px; object-fit: cover"
-    />
+    <img [src]="product?.image || defaultImage" (error)="onImageError($event)" [alt]="product?.name || 'Gambar Produk'"
+      class="detail-img" style="width: 200px; height: 200px; object-fit: cover" />
 
     <h1 class="detail-name">{{ product.name }}</h1>
 
@@ -39,28 +34,28 @@
           <p>{{ product.stock }} item</p>
         </ion-label>
       </ion-item>
+
+      <ion-item>
+        <ion-label>
+          <h3>Harga Beli</h3>
+          <p>Rp {{ product.hargaBeli }}</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>
+          <h3>Terjual</h3>
+          <p>{{ product.terjual }} item</p>
+        </ion-label>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>
+          <h3>Deskripsi</h3>
+          <p>{{ product.description }}</p>
+        </ion-label>
+      </ion-item>
     </ion-list>
-
-    <ion-item>
-      <ion-label>
-        <h3>Harga Beli</h3>
-        <p>Rp {{ product.hargaBeli }}</p>
-      </ion-label>
-    </ion-item>
-
-    <ion-item>
-      <ion-label>
-        <h3>Terjual</h3>
-        <p>{{ product.terjual }} item</p>
-      </ion-label>
-    </ion-item>
-
-    <ion-item>
-      <ion-label>
-        <h3>Deskripsi</h3>
-        <p>{{ product.description }}</p>
-      </ion-label>
-    </ion-item>
   </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">

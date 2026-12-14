@@ -1,5 +1,7 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { AnimationController } from '@ionic/angular';
+
+const STORAGE_USER_KEY = 'simobile_current_user';
 
 @Component({
   selector: 'app-profile',
@@ -7,6 +9,7 @@ import { AnimationController } from '@ionic/angular';
   styleUrls: ['./profile.page.scss'],
   standalone: false,
 })
+
 export class ProfilePage implements OnInit {
   @ViewChild('aboutContent', { read: ElementRef })
   private pageContent!: ElementRef<HTMLElement>;
@@ -14,12 +17,41 @@ export class ProfilePage implements OnInit {
   @ViewChild('myProfileCard', { read: ElementRef })
   private profileCard!: ElementRef<HTMLElement>;
 
-  constructor(private animationCtrl: AnimationController) {}
+  constructor(private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+  currentUser: any = null;
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.loadCurrentUser();
+  }
   ionViewDidEnter() {
     this.animateProfileCard();
     this.animatePageSlide();
+    this.loadCurrentUser();
+  }
+
+  loadCurrentUser() {
+    try {
+      console.log('currentUser di profile:', this.currentUser);
+      const saved = localStorage.getItem(STORAGE_USER_KEY);
+      this.currentUser = saved ? JSON.parse(saved) : null;
+      this.cdr.detectChanges();
+    } catch (e) {
+      console.error('Gagal memuat data profil:', e);
+      this.currentUser = null;
+    }
+  }
+
+  get displayName(): string {
+    return (
+      this.currentUser?.username ||
+      'Admin'
+    );
+  }
+
+  get displaySubtitle(): string {
+    return this.currentUser?.username
+      ? `@${this.currentUser.username}`
+      : 'Admin Tersayang';
   }
 
   animateProfileCard() {
