@@ -1,6 +1,6 @@
 {
-  "name": "app",
-  "short_name": "app",
+  "name": "simobile",
+  "short_name": "simobile",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

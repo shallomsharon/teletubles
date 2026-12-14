@@ -57,6 +57,12 @@
       </ion-item>
     </ion-list>
   </div>
+  <div class="ion-padding" *ngIf="product">
+    <ion-button expand="block" color="danger" (click)="deleteproduk(id)">
+      <ion-icon slot="start" name="trash-outline"></ion-icon>
+      Hapus Produk
+    </ion-button>
+  </div>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
     <ion-fab-button [routerLink]="['/editproduk', id]">

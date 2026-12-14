@@ -40,6 +40,18 @@ export class ProdukdetailPage {
 
     this.loadProduct();
   }
+  deleteproduk(id: any) {
+    this.barangService.deleteProduk(id).subscribe((response: any) => {
+      if (response.result === 'success') {
+        alert("success")
+        this.router.navigate(['/produk'])
+      }
+      else {
+        alert(response.message)
+      }
+    });
+  }
+
 
   loadProduct() {
     this.loading = true;
