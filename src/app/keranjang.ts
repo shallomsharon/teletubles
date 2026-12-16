@@ -18,7 +18,9 @@ export class KeranjangService {
   constructor(
     private barangService: Barang,
     private transaksiService: TransaksiService,
-  ) { }
+  ) {
+    this.muatKeranjang();
+  }
 
   /** Ambil produk terbaru dari server, lalu sisakan yang stoknya > 0. */
   refreshAvailableProducts() {
@@ -66,7 +68,9 @@ export class KeranjangService {
   }
 
   onProductChange(item: CartItem) {
-    item.quantity = 1;
+    if (item.quantity < 1 || (item.selectedProduct && item.quantity > item.selectedProduct.stock)) {
+      item.quantity = 1;
+    }
     this.simpanKeranjang();
   }
 
@@ -148,6 +152,7 @@ export class KeranjangService {
 
         this.cartItems = [];
         this.tambahProduk();
+        localStorage.removeItem('keranjag');
       }),
       map(() => true),
     );

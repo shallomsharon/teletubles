@@ -15,7 +15,7 @@ export class NewProdukPage implements OnInit {
   addForm!: FormGroup;
   saving = false;
 
-  base64: any;
+  base64: any = '';
   imageType: string = 'URL';
   new_url = '';
 
@@ -52,31 +52,26 @@ export class NewProdukPage implements OnInit {
       return;
     }
 
-
     const formValue = this.addForm.value;
-    this.saving = true;
-
     const name = formValue.name;
     const price = Number(formValue.price);
     const stock = Number(formValue.stock);
     const hargaBeli = Number(formValue.hargaBeli);
     const description = formValue.description || '';
+
     if (this.imageType === 'Camera') {
       if (!this.base64) {
         this.saving = false;
         alert('Silakan klik Capture Image terlebih dahulu.');
         return;
       }
-
-      const cameraUrl = `https://ubaya.fun/hybrid/160424025/images/${encodeURIComponent(name)}.png`;
-      this.new_url = cameraUrl;
-      this.addForm.patchValue({ image: cameraUrl });
+      this.saving = true;
 
       this.barang.uploadImage(name, this.base64).subscribe(
         (response: any) => {
           if (response?.result === 'success') {
             alert('Photo uploaded');
-            this.kirimProduk(name, price, stock, hargaBeli, cameraUrl, description);
+            this.kirimProduk(name, price, stock, hargaBeli, response.url, description);
           } else {
             this.saving = false;
             alert(response?.message || 'Upload foto gagal.');
@@ -89,10 +84,8 @@ export class NewProdukPage implements OnInit {
         }
       );
     } else {
-      const manualUrl = (this.new_url || formValue.image || '').trim();
-      this.new_url = manualUrl;
-      this.addForm.patchValue({ image: manualUrl });
-      this.kirimProduk(name, price, stock, hargaBeli, manualUrl, description);
+      this.saving = true;
+      this.kirimProduk(name, price, stock, hargaBeli, this.new_url.trim(), description);  
     }
   }
 
