@@ -39,7 +39,10 @@
 
 <ion-content #aboutContent id="aboutContent" class="ion-padding" [fullscreen]="true">
   <ion-item color="warning" lines="none" *ngIf="offline">
-    <ion-label>Mode Offline: data mungkin tidak terbaru</ion-label>
+    <ion-label>
+      Mode Offline: data mungkin tidak terbaru
+      <p *ngIf="jumlahPending > 0">{{ jumlahPending }} produk menunggu sinkronisasi</p>
+    </ion-label>
   </ion-item>
   
   <ion-text color="danger" class="ion-padding" *ngIf="errorMsg">

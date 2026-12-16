@@ -20,6 +20,7 @@ export class AppComponent {
     defineCustomElements(window);
 
     window.addEventListener('online', () => {
+      console.log('[sync] event online diterima');
       this.barang.syncPending();
     })
   }

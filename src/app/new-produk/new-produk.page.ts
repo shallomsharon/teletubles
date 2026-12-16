@@ -100,7 +100,7 @@ export class NewProdukPage implements OnInit {
             alert('Gagal mengunggah foto ke server. (kode ' + err.status + ')');
           }
           this.saving = false;
-          alert('Gagal mengunggah foto ke server.');
+          alert('Gagal mengunggah foto ke server. (kode ' + err.status + ')');
         }
       );
     } else {
@@ -134,7 +134,7 @@ export class NewProdukPage implements OnInit {
             this.simpanOffline(name, price, stock, hargaBeli, imageUrl, description, '');
           } else {
             this.saving = false;
-            alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
+            alert('Gagal menambah produk. Pastikan server API sedang berjalan. (kode ' + err.status + ')');
           }
         }
       );
@@ -172,7 +172,9 @@ export class NewProdukPage implements OnInit {
       image: imageUrl,
       base64: base64,
     })
-      .then(() => {
+      .then(async () => {
+        const rows = await this.dex.getAllPending();
+        console.log('[antrian] tersimpan, jumlah di pending sekarang:', rows.length);
         this.saving = false;
         alert('Sedang offline. Produk disimpan dan akan dikirim otomatis saat online.');
         this.router.navigate(['/produk']);

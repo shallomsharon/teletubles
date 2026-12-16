@@ -24,6 +24,7 @@ export class ProdukPage {
   loading = false;
   errorMsg = '';
   offline = false;
+  jumlahPending = 0;
 
   constructor(
     private barangService: Barang,
@@ -49,7 +50,7 @@ export class ProdukPage {
     try {
       const cached = await this.dex.getAllItems();
       const semua = await this.gabungPending(cached);
-      if (cached.length > 0) {
+      if (semua.length > 0) {
         this.products = cached;
         this.offline = true;
       } else {
@@ -80,9 +81,9 @@ export class ProdukPage {
         this.dex.saveAll(data).then(() => {
           console.log('Cached updated');
         })
-        .catch(error => {
-          console.error('Error saving cache:', error);
-        });
+          .catch(error => {
+            console.error('Error saving cache:', error);
+          });
         this.cdr.detectChanges();
       },
       error: () => {
@@ -138,10 +139,9 @@ export class ProdukPage {
 
   async gabungPending(list: Produk[]): Promise<Produk[]> {
     const hasil: Produk[] = [];
-    for (const item of list) {
-      hasil.push(item);
-    }
     const pending = await this.dex.getAllPending();
+    this.jumlahPending = pending.length;
+    console.log('Produk menunggu sinkronisasi:', pending.length);
     for (const p of pending) {
       hasil.push({
         name: p.name,
@@ -152,6 +152,9 @@ export class ProdukPage {
         image: p.base64 !== '' ? p.base64 : p.image,
         pending: true,
       });
+    }
+    for (const item of list) {
+      hasil.push(item);
     }
     return hasil;
   }
