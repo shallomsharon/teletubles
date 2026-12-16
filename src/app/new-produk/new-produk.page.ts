@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Barang } from '../barang';
+import { Dexieservice } from '../dexieservice';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
@@ -24,7 +25,8 @@ export class NewProdukPage implements OnInit {
   constructor(
     private barang: Barang,
     private router: Router,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private dex: Dexieservice
   ) { }
 
   ngOnInit() {
@@ -91,13 +93,19 @@ export class NewProdukPage implements OnInit {
         },
         (err) => {
           console.error('Gagal upload foto:', err);
+          if (this.tidakAdaKoneksi(err)) {
+            this.simpanOffline(name, price, stock, hargaBeli, '', description, this.base64);
+          } else {
+            this.saving = false;
+            alert('Gagal mengunggah foto ke server. (kode ' + err.status + ')');
+          }
           this.saving = false;
           alert('Gagal mengunggah foto ke server.');
         }
       );
     } else {
       this.saving = true;
-      this.kirimProduk(name, price, stock, hargaBeli, this.new_url.trim(), description);  
+      this.kirimProduk(name, price, stock, hargaBeli, this.new_url.trim(), description);
     }
   }
 
@@ -112,14 +120,22 @@ export class NewProdukPage implements OnInit {
     this.barang
       .addProduk(name, price, stock, hargaBeli, imageUrl, description)
       .subscribe(
-        () => {
+        (response: any) => {
           this.saving = false;
-          this.router.navigate(['/produk']);
+          if (response?.result === 'success') {
+            this.router.navigate(['/produk']);
+          } else {
+            alert(response?.message || 'Gagal menambah produk.');
+          }
         },
         (err) => {
           console.error('Gagal menambah produk', err);
-          this.saving = false;
-          alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
+          if (this.tidakAdaKoneksi(err)) {
+            this.simpanOffline(name, price, stock, hargaBeli, imageUrl, description, '');
+          } else {
+            this.saving = false;
+            alert('Gagal menambah produk. Pastikan server API sedang berjalan.');
+          }
         }
       );
   }
@@ -136,5 +152,38 @@ export class NewProdukPage implements OnInit {
     } catch (error) {
       alert("Kamera tidak dapat diakses. Izinkan akses kamera di pengaturan, atau gunakan opsi URL.");
     }
+  }
+
+  private simpanOffline(
+    name: string,
+    price: number,
+    stock: number,
+    hargaBeli: number,
+    imageUrl: string,
+    description: string,
+    base64: string
+  ) {
+    this.dex.addPending({
+      name: name,
+      price: price,
+      stock: stock,
+      hargaBeli: hargaBeli,
+      description: description,
+      image: imageUrl,
+      base64: base64,
+    })
+      .then(() => {
+        this.saving = false;
+        alert('Sedang offline. Produk disimpan dan akan dikirim otomatis saat online.');
+        this.router.navigate(['/produk']);
+      })
+      .catch(error => {
+        this.saving = false;
+        alert('Error saving offline: ' + error);
+      })
+  }
+
+  private tidakAdaKoneksi(err: any): boolean {
+    return err.status === 0 || err.status === 504 || !navigator.onLine;
   }
 }

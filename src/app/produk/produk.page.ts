@@ -48,11 +48,12 @@ export class ProdukPage {
   async loadFromCache() {
     try {
       const cached = await this.dex.getAllItems();
+      const semua = await this.gabungPending(cached);
       if (cached.length > 0) {
         this.products = cached;
         this.offline = true;
       } else {
-        this.errorMsg = 'Gagal memuat produk. Pastikan server API (json-server) sedang berjalan.';
+        this.errorMsg = 'Gagal memuat produk. Pastikan koneksi internet aktif.';
       }
 
     } catch (error) {
@@ -66,8 +67,14 @@ export class ProdukPage {
     this.loading = true;
     this.errorMsg = '';
     this.barangService.getProduk().subscribe({
-      next: (data) => {
-        this.products = data;
+      next: async (data) => {
+        const jumlah = await this.barangService.syncPending();
+        if (jumlah > 0) {
+          alert(jumlah + ' produk offline berhasil disinkronkan.');
+          this.loadProducts();
+          return;
+        }
+        this.products = await this.gabungPending(data);
         this.offline = false;
         this.loading = false;
         this.dex.saveAll(data).then(() => {
@@ -127,5 +134,25 @@ export class ProdukPage {
     }
 
     return result;
+  }
+
+  async gabungPending(list: Produk[]): Promise<Produk[]> {
+    const hasil: Produk[] = [];
+    for (const item of list) {
+      hasil.push(item);
+    }
+    const pending = await this.dex.getAllPending();
+    for (const p of pending) {
+      hasil.push({
+        name: p.name,
+        price: p.price,
+        stock: p.stock,
+        hargaBeli: p.hargaBeli,
+        description: p.description,
+        image: p.base64 !== '' ? p.base64 : p.image,
+        pending: true,
+      });
+    }
+    return hasil;
   }
 }

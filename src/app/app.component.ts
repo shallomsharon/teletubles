@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import { Simobile } from './simobile';
+import { Barang } from './barang';
 
 const STORAGE_USER_KEY = 'simobile_current_user';
 
@@ -11,12 +12,16 @@ const STORAGE_USER_KEY = 'simobile_current_user';
   standalone: false,
 })
 export class AppComponent {
-  constructor(private simobile: Simobile, private cdr: ChangeDetectorRef) {
+  constructor(private simobile: Simobile, private cdr: ChangeDetectorRef, private barang: Barang) {
     this.username = localStorage.getItem("app_username") ?? ''
     this.fullname = localStorage.getItem("app_fullname") ?? ''
     const darkMode = localStorage.getItem('darkMode') ?? '';
     document.body.classList.toggle('dark', darkMode === 'true');
     defineCustomElements(window);
+
+    window.addEventListener('online', () => {
+      this.barang.syncPending();
+    })
   }
 
   username = ""

@@ -53,9 +53,13 @@
           <img [src]="item.image || defaultImage" (error)="onImageError($event)" [alt]="item.name || 'Gambar Produk'"
             class="product-img" />
           <ion-card-content>
-            <h2 class="product-title" [routerLink]="['/produkdetail', item.id]">
+            <h2 class="product-title" *ngIf="!item.pending" [routerLink]="['/produkdetail', item.id]">
               {{ item.name | uppercase }}
             </h2>
+            <div *ngIf="item.pending">
+              <h2 class="product-title">{{ item.name | uppercase}}</h2>
+              <ion-badge color="warning">Menunggu sinkronisasi</ion-badge>
+            </div>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -63,7 +67,7 @@
   </ion-grid>
 
   <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button routerLink="/new-produk" [disabled]="offline">
+    <ion-fab-button routerLink="/new-produk">
       <ion-icon name="add"></ion-icon>
     </ion-fab-button>
   </ion-fab>

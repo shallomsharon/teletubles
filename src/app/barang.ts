@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../environments/environment';
 import { Transaksi } from './transaksi';
+import { Dexieservice } from './dexieservice';
 
 export interface Produk {
   id?: number;
@@ -15,6 +16,8 @@ export interface Produk {
 
   terjual?: number;
   terjualHariIni?: number;
+
+  pending?: boolean;
 }
 
 @Injectable({
@@ -22,8 +25,9 @@ export interface Produk {
 })
 export class Barang {
   private readonly apiurl = environment.apiUrl;
+  private syncPromise: Promise<number> | null = null;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private dex: Dexieservice) { }
 
 
   getProduk(): Observable<Produk[]> {
@@ -99,12 +103,54 @@ export class Barang {
       .slice(0, limit);
   }
 
-  uploadImage(p_name: string, p_base64: string) {
+  uploadImage(p_name: string, p_base64: string): Observable<any> {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
     body.set('name', p_name.toString());
     body.set('base64', p_base64.toString());
     const urlEncodedData = body.toString();
-    return this.http.post("https://ubaya.fun/hybrid/160424025/upload_image.php", urlEncodedData, { headers });
+    return this.http.post(this.apiurl + '/upload_image.php', urlEncodedData, { headers });
+  }
+
+  syncPending(): Promise<number> {
+    if (!this.syncPromise) {
+      this.syncPromise = this.kirimSemuaPending().then((jumlah) => {
+        this.syncPromise = null;
+        return jumlah;
+      });
+    }
+    return this.syncPromise;
+  }
+
+  private async kirimSemuaPending(): Promise<number> {
+    let berhasil = 0;
+    try {
+      const pending = await this.dex.getAllPending();
+      for (const p of pending) {
+        try {
+          let imageUrl = p.image;
+          if (p.base64 !== '') {
+            const up: any = await firstValueFrom(this.uploadImage(p.name, p.base64));
+            if (up.result !== 'success') {
+              continue;
+            }
+            imageUrl = up.url;
+          }
+          const res: any = await firstValueFrom(
+            this.addProduk(p.name, p.price, p.stock, p.hargaBeli, imageUrl, p.description)
+          );
+          if (res.result !== 'success') {
+            continue;
+          }
+          await this.dex.removePending(p.localId!);
+          berhasil++;
+        } catch (error) {
+          console.error('Gagal sync produk:', p.name, error);
+        }
+      }
+    } catch (error) {
+      console.error('Error reading queue:', error);
+    }
+    return berhasil;
   }
 }

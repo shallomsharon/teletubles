@@ -2,14 +2,31 @@ import { Injectable } from '@angular/core';
 import Dexie from 'dexie';
 import type { Produk } from './barang';
 
+export interface ProdukPending {
+    localId?: number;
+    name: string;
+    price: number;
+    stock: number;
+    hargaBeli: number;
+    description: string;
+    image: string;
+    base64: string;
+}
+
 @Injectable({ providedIn: 'root' }) 
 export class Dexieservice extends Dexie {
     produk: Dexie.Table<Produk, number>;
+    pending: Dexie.Table<ProdukPending, number>;
 
     constructor() {
         super('SimobileDB');
         this.version(1).stores({ produk: 'id, name' });
+        this.version(2).stores({
+            produk: 'id, name',
+            pending: '++localId',
+        });
         this.produk = this.table('produk');
+        this.pending = this.table('pending');
     }
 
     async addItem(item: Produk): Promise<void> {
@@ -44,5 +61,17 @@ export class Dexieservice extends Dexie {
         for (const p of list) {
             await this.addItem(p);
         }
+    }
+
+    async addPending(item: ProdukPending): Promise<void> {
+        await this.pending.add(item);
+    }
+
+    async removePending(localId: number): Promise<void> {
+        await this.pending.delete(localId);
+    }
+
+    async getAllPending(): Promise<ProdukPending[]> {
+        return this.pending.toArray();
     }
 }
