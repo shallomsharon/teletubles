@@ -28,6 +28,18 @@ export class NewProdukPage implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.buildForm();
+  }
+
+  ionViewWillEnter() {
+    this.buildForm();
+    this.imageType = 'URL';
+    this.new_url = '';
+    this.base64 = '';
+    this.saving = false;
+  }
+
+  buildForm() {
     this.addForm = this.fb.group({
       name: ['', Validators.required],
       description: [''],
