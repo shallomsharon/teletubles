@@ -23,8 +23,13 @@ export class AppComponent {
       console.log('[sync] event online diterima');
       this.barang.syncPending();
     })
-  }
 
+    setTimeout(() => {
+      this.showSplash = false;
+      this.cdr.detectChanges();
+    }, 1800); // durasi splash screen (1.8 detik)
+  }
+  showSplash: boolean = true;
   username = ""
   password = ""
   fullname = ""

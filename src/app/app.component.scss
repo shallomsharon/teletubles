@@ -88,3 +88,42 @@ body.dark .login-card {
         --color-hover: var(--ion-text-dark);
     }
 }
+
+.splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, --ion-color-primary, --ion-color-secondary);
+    color: --ion-text-dark;
+    animation: fadeIn 0.4s ease-in;
+}
+
+.splash-logo {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+}
+
+.splash-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
